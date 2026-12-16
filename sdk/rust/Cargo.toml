@@ -99,7 +99,12 @@ object.workspace = true
 semver.workspace = true
 rand.workspace = true
 rayon = { workspace = true, optional = true }
-reqwest = { workspace = true, features = ["query"], optional = true }
+# Not `workspace = true`: the workspace default leaves reqwest's `default` features on, and reqwest 0.13's
+# `default` -> `default-tls` -> `rustls` -> `__rustls-aws-lc-rs`, which pulls aws-lc-rs and its aws-lc-sys C
+# build. This crate already selects `rustls::crypto::ring` explicitly in `lib/context/cloud/mod.rs`, so the
+# provider reqwest brings is unused and only costs build time. The feature list is the workspace's own
+# (`json`, `stream`) plus this crate's `query`, with the provider left to the host process.
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "query", "rustls-no-provider"], optional = true }
 rustls = { workspace = true, optional = true }
 rustls-platform-verifier = { workspace = true, optional = true }
 russh = { workspace = true, optional = true }
